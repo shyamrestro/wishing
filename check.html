@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Surprise for Roy</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;700&family=Poppins:wght@400;600&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            color: white;
+            position: relative;
+        }
+
+        /* FLOATING BACKGROUND STARS */
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.4);
+            animation: floatUp linear infinite;
+            z-index: 0;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            50% { opacity: 0.6; }
+            100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+        }
+
+        /* MAIN CARD */
+        .container {
+            position: relative;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            padding: 30px 20px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+        }
+
+        h3 {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 300;
+            letter-spacing: 2px;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            color: #ffd700;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #00c6ff, #0072ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+        }
+
+        /* IMAGE DISPLAY */
+        .profile-img {
+            width: 100%;
+            max-height: 350px;
+            object-fit: contain;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border: 2px solid rgba(255, 215, 0, 0.4);
+            display: none; /* Initially hidden */
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.2);
+        }
+
+        /* TIMER BOX */
+        .countdown-box {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .time-unit {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 12px;
+            min-width: 80px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .number { font-size: 2.2rem; font-weight: 700; color: #00c6ff; display: block; }
+        .label { font-size: 0.7rem; text-transform: uppercase; color: #aaa; }
+
+        .wish-text {
+            display: none;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #ffd700;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #00c6ff, #0072ff);
+            border: none;
+            padding: 12px 30px;
+            color: white;
+            font-size: 0.9rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(0, 114, 255, 0.3);
+        }
+
+        /* ANIMATIONS */
+        .fade-in { animation: fadeIn 1s ease forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .emoji-float {
+            position: absolute;
+            font-size: 2rem;
+            animation: shootUp 1.5s ease-out forwards;
+            pointer-events: none;
+            z-index: 100;
+        }
+        @keyframes shootUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-300px) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="particles"></div>
+
+    <div class="container">
+        <h3 id="top-label">Get Ready Roy...</h3>
+        <h1 id="name-title">The Countdown</h1>
+
+        <img src="https://lh3.googleusercontent.com/d/1xejOfBhpzmf4nfQAD4G9lVT_6A9hroVQ" 
+             id="main-img" class="profile-img" alt="Roy">
+
+        <div class="countdown-box" id="timer-box">
+            <div class="time-unit"><span class="number" id="m-val">05</span><span class="label">Min</span></div>
+            <div class="time-unit"><span class="number" id="s-val">00</span><span class="label">Sec</span></div>
+        </div>
+
+        <div id="wish-box" class="wish-text">
+            Wishing you many more happy returns of the day! 🎂✨
+        </div>
+
+        <button class="btn" onclick="celebrate()">✨ Cheer Now</button>
+    </div>
+
+    <script>
+        // Start Particles
+        const body = document.body;
+        for(let i=0; i<30; i++) {
+            let p = document.createElement('div');
+            p.classList.add('particle');
+            let size = Math.random() * 4 + 2;
+            p.style.width = p.style.height = size + 'px';
+            p.style.left = Math.random() * 100 + 'vw';
+            p.style.animationDuration = (Math.random() * 5 + 5) + 's';
+            p.style.animationDelay = (Math.random() * 5) + 's';
+            body.appendChild(p);
+        }
+
+        // 5 MINUTE TIMER LOGIC
+        let timeLeft = 300; // 5 minutes = 300 seconds
+        const mDisplay = document.getElementById('m-val');
+        const sDisplay = document.getElementById('s-val');
+
+        const timerInterval = setInterval(() => {
+            timeLeft--;
+            
+            let mins = Math.floor(timeLeft / 60);
+            let secs = timeLeft % 60;
+
+            mDisplay.innerText = mins < 10 ? '0' + mins : mins;
+            sDisplay.innerText = secs < 10 ? '0' + secs : secs;
+
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                finishCountdown();
+            }
+        }, 1000);
+
+        function finishCountdown() {
+            document.getElementById('timer-box').style.display = 'none';
+            document.getElementById('top-label').innerText = "Happy Birthday";
+            document.getElementById('name-title').innerText = "Roy";
+            document.getElementById('name-title').style.background = "linear-gradient(to right, #ffd700, #ff8c00)";
+            document.getElementById('name-title').style.webkitBackgroundClip = "text";
+            
+            const img = document.getElementById('main-img');
+            img.style.display = 'block';
+            img.classList.add('fade-in');
+            
+            const wish = document.getElementById('wish-box');
+            wish.style.display = 'block';
+            wish.classList.add('fade-in');
+
+            // Auto celebration
+            for(let i=0; i<3; i++) {
+                setTimeout(celebrate, i * 500);
+            }
+        }
+
+        function celebrate() {
+            const emojis = ['🎂', '🎉', '🎊', '✨', '🎈', '💖', '⭐'];
+            for (let i = 0; i < 20; i++) {
+                const el = document.createElement('div');
+                el.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+                el.classList.add('emoji-float');
+                el.style.left = (window.innerWidth / 2 + (Math.random() - 0.5) * 250) + 'px';
+                el.style.top = (window.innerHeight / 2) + 'px';
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 1500);
+            }
+        }
+    </script>
+</body>
+</html>
